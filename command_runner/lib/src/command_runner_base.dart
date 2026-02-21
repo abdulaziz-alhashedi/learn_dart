@@ -11,24 +11,49 @@ class CommandRunner {
   UnmodifiableSetView<Command> get commands =>
       UnmodifiableSetView<Command>(<Command>{..._commands.values});
 
+  // FutureOr<void> Function(Object)? onError; //change place
+  CommandRunner({this.onError , this.onOutput}); //created a constructor that accepts it as a parameter. !!!!ezz
+
+  /// If not null, this method is used to handle output. Useful if you want to
+  /// execute code before the output is printed to the console, or if you
+  /// want to do something other than print output the console.
+  /// If null, the onInput method will [print] the output.
+  FutureOr<void> Function(String)? onOutput;
+
   FutureOr<void> Function(Object)? onError;
-  CommandRunner({this.onError}); //created a constructor that accepts it as a parameter. !!!!ezz
+  // CommandRunner({this.onOutput});
 
   Future<void> run(List<String> input) async {
-    try{
-    final ArgResults results = parse(input);
-    if (results.command != null) {
-      Object? output = await results.command!.run(results);
-      print(output.toString());
-    }
-    } on Exception catch (exception) {
-        if (onError != null) {
-            onError!(exception);
+    try {
+      final ArgResults results = parse(input);
+      if (results.command != null) {
+        Object? output = await results.command!.run(results);
+        if (onOutput != null) {
+          await onOutput!(output.toString());
         } else {
-            rethrow;
+          print(output.toString());
         }
+      }
+    } on Exception catch (e) {
+      print(e);
     }
   }
+  // Future<void> run(List<String> input) async {
+  //   try{
+  //   final ArgResults results = parse(input);
+  //   if (results.command != null) {
+  //     Object? output = await results.command!.run(results);
+      
+  //     print(output.toString());
+  //   }
+  //   } on Exception catch (exception) {
+  //       if (onError != null) {
+  //           onError!(exception);
+  //       } else {
+  //           rethrow;
+  //       }
+  //   }
+  // }
 
   void addCommand(Command command) {
     // TODO: handle error (Commands can't have names that conflict)
